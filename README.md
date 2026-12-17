@@ -1,15 +1,52 @@
-# SYNQT Web SDK
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/synqt-logo-negative.svg">
+    <img alt="Synqt" src="docs/images/synqt-logo-positive.svg" width="160">
+  </picture>
+</p>
+
+# SYNQT Web SDK (`@synqt/ui`)
+
+This package is the payment sheet and the Payment Web App. It needs [`@synqt/core`](https://github.com/synqt-pay/synqt-js-core), the SYNQT API client, which it bundles into `synqt.min.js` and re-exports, so one script tag gives you both. A server or a page without the sheet can use `@synqt/core` on its own.
 
 Take payments (SYNQT payins) in a web page. The SDK can show a Synqt-branded payment sheet that asks the payer for exactly the details their payment method needs, send the payment, and tell you what to do next. You don't build or maintain any payment forms.
 
-It covers SYNQT API version 2 (spec 2.84): the direct API for all payment methods except CARD, and the hosted Payment Web App. It is the web counterpart of SYNQT's [Android](https://github.com/synqt-pay/synqt-android), [iOS](https://github.com/synqt-pay/synqt-ios) and [Flutter](https://github.com/synqt-pay/synqt-flutter) SDKs: the same API, the same payment sheet, the same field rules and the same wording.
+It covers SYNQT API version 2 (spec 2.84): the direct API for all payment methods except CARD, and the hosted Payment Web App. It is the web counterpart of SYNQT's [Android](https://github.com/synqt-pay/synqt-android-ui), [iOS](https://github.com/synqt-pay/synqt-ios-ui) and [Flutter](https://github.com/synqt-pay/synqt-flutter-ui) SDKs: the same API, the same payment sheet, the same field rules and the same wording.
 
 This SDK has no card fields. It never collects, sees or sends a card number, which keeps it, and the pages that use it, out of PCI DSS scope for card data.
+
+## How the packages fit together
+
+The SYNQT Web SDK is two packages, so an app includes only what it uses.
+
+| Package | What it holds | Needs | Use it when |
+|---|---|---|---|
+| [@synqt/core](https://github.com/synqt-pay/synqt-js-core) | The API models and client, and nothing else. No UI. The only package that talks to SYNQT. | Nothing from SYNQT but the API. | You build your own checkout screens, or you only call SYNQT from code, such as a service or a background job. |
+| **@synqt/ui** (this package) | The payment sheet, its forms, strings, colours and fonts, and the hosted Payment Web App view. | Core | You want SYNQT to draw the payment sheet. This covers every payment method except CARD. |
+
+**Core** is the only package that makes calls to SYNQT, so any app that creates payins or reads their status needs it. It works on its own, with no UI and no card code.
+
+**UI** holds only the payment sheet and requires Core. Its `synqt.min.js` bundles Core and re-exports it, so one script tag gives you both, and with npm Core is installed with it.
+
+There is no card package for the web. This SDK never collects, sees or sends a card number, which keeps it, and the pages that use it, out of PCI DSS scope for card data.
+
+
+<!--
+## Screenshots
+
+| Payment sheet (phone, light) | Payment sheet (phone, dark) | Payment sheet (tablet) |
+|---|---|---|
+| ![Payment sheet on a phone, light](docs/screenshots/payment-sheet-phone-light.png) | ![Payment sheet on a phone, dark](docs/screenshots/payment-sheet-phone-dark.png) | ![Payment sheet on a tablet](docs/screenshots/payment-sheet-tablet-light.png) |
+
+| Next step (QR code) | Pay offline (How to pay) | Field error |
+|---|---|---|
+| ![Next step with a QR code](docs/screenshots/next-step-qr.png) | ![How to pay offline](docs/screenshots/pay-offline.png) | ![A field error from SYNQT](docs/screenshots/field-error.png) |
+-->
 
 ## Requirements
 
 - A current browser: Chrome, Edge, Firefox or Safari from 2023 on (it uses `<dialog>`, `:has()`, `inert` and `AbortSignal.timeout`).
-- One script, `synqt.min.js`, with no dependencies and no modules. It sets one global, `SynqtSDK`.
+- One script, `synqt.min.js`, with no dependencies and no modules (the core is inside it). It sets one global, `SynqtSDK`.
 - A backend of your own that mints a SYNQT token for each order. The page never holds the merchant's private key or secret key.
 
 ## Install
@@ -17,13 +54,15 @@ This SDK has no card fields. It never collects, sees or sends a card number, whi
 From npm:
 
 ```
-npm install @synqt/js
+npm install @synqt/ui
 ```
+
+This installs `@synqt/core` with it. The core has no DOM code, so it also runs on its own in Node 20 or later, for example on your backend, without the sheet: `npm install @synqt/core`.
 
 The package's `dist` folder holds `synqt.min.js`, its source map `synqt.min.js.map`, a readable `synqt.js`, and the `fonts` folder beside them; `LICENSE`, `NOTICE`, `CHANGELOG.md` and `THIRD_PARTY_NOTICES.md` sit at the top. The script is a classic script, not a module, so a bundler can't import it. Serve the `dist` folder (or copy `synqt.min.js`, its map and `fonts/` together into your static files, for example in your build's copy step) and load `synqt.min.js` with a script tag. It finds its fonts from its own URL, so keep `fonts/` next to it:
 
 ```html
-<script src="/node_modules/@synqt/js/dist/synqt.min.js"></script>
+<script src="/node_modules/@synqt/ui/dist/synqt.min.js"></script>
 ```
 
 ### From a CDN
@@ -31,7 +70,7 @@ The package's `dist` folder holds `synqt.min.js`, its source map `synqt.min.js.m
 jsDelivr serves the npm package as it is, so the fonts load from the same folder as `synqt.min.js` with nothing to copy:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@synqt/js@0.1.0/dist/synqt.min.js"
+<script src="https://cdn.jsdelivr.net/npm/@synqt/ui@0.1.0/dist/synqt.min.js"
         integrity="sha384-<hash>"
         crossorigin="anonymous"></script>
 ```
@@ -39,8 +78,8 @@ jsDelivr serves the npm package as it is, so the fonts load from the same folder
 Pin the exact version, never a range or `@latest`, and add Subresource Integrity so the browser refuses a file that has changed. To get the hash, either press the SRI button next to `dist/synqt.min.js` on the package's jsDelivr page and copy the `integrity` value, or compute it from the published file yourself:
 
 ```
-npm pack @synqt/js@0.1.0
-tar -xzf synqt-js-0.1.0.tgz package/dist/synqt.min.js
+npm pack @synqt/ui@0.1.0
+tar -xzf synqt-ui-0.1.0.tgz package/dist/synqt.min.js
 echo "sha384-$(openssl dgst -sha384 -binary package/dist/synqt.min.js | openssl base64 -A)"
 ```
 
@@ -48,7 +87,7 @@ If your page has a Content Security Policy, allow `https://cdn.jsdelivr.net` in 
 
 ### From GitHub Releases
 
-Each [release](https://github.com/synqt-pay/synqt-js/releases) has a `synqt-js-<version>.zip` with the built files: `synqt.min.js`, its source map, a readable `synqt.js`, the `fonts` folder, `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md`. Unzip it into your static files, keeping `fonts/` next to the script. The repository itself holds only the source in `src/`, so a download of the repository needs a build first (see [Building](#building)).
+Each [release](https://github.com/synqt-pay/synqt-js-ui/releases) has a `synqt-js-ui-<version>.zip` with the built files: `synqt.min.js`, its source map, a readable `synqt.js`, the `fonts` folder, `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md`. Unzip it into your static files, keeping `fonts/` next to the script. The repository itself holds only the source in `src/`, so a download of the repository needs a build first (see [Building](#building)).
 
 ## Integrating the SDK, step by step
 
@@ -302,10 +341,10 @@ A payin ID can be used once. Calling `create` again with the same ID is a safe r
 
 Every piece of text the SDK shows a payer is a string key, so the sheet follows the browser's language once translations exist:
 
-- `sheetStringsEn` in `src/synqt.js`, inside the generated block: the sheet's own text (headings, buttons, next-step, error and failure messages), with the same wording in every SYNQT SDK.
-- `formStringsEn` in `src/synqt.js`, inside the generated block: method names, field labels, hints, validation messages and question wording, generated with the code that uses it (see below).
+- `sheetStringsEn` in `src/generated.js`: the sheet's own text (headings, buttons, next-step, error and failure messages), with the same wording in every SYNQT SDK.
+- `formStringsEn` in `src/generated.js`: method names, field labels, hints, validation messages and question wording, generated with the code that uses it (see below).
 
-The keys are the Android SDK's string resource names, so one translation can serve every platform. To add a language, copy both objects (for example to `sheetStringsAf` and `formStringsAf`), translate the text keeping the keys and the `%1$s` placeholders, and list them in `translations` in `src/synqt.js`, then run `npm run build`. A string with no translation falls back to English. Bank and provider names stay in English, as they come from SYNQT's servers.
+The keys are the Android SDK's string resource names, so one translation can serve every platform. To add a language, copy both objects (for example to `sheetStringsAf` and `formStringsAf`), translate the text keeping the keys and the `%1$s` placeholders, and list them in `translations` in `src/strings.js`, then run `npm run build`. A string with no translation falls back to English. Bank and provider names stay in English, as they come from SYNQT's servers.
 
 ## Security and compliance
 
@@ -318,7 +357,7 @@ The keys are the Android SDK's string resource names, so one translation can ser
 
 ## Generated code and the SYNQT API version
 
-The block between `BEGIN GENERATED` and `END GENERATED` in `src/synqt.js` (the payment method rules, the sheet's fields, all of the sheet's text, the failure message map and the colours) and `test/field-cases.test.js` are generated from SYNQT's OpenAPI spec; the rest of the file is written by hand. In JavaScript a payment method is a plain object, so instead of typed models the block holds, per method, the paths it takes and the paths it requires, and `validatePaymentMethod` checks objects against them. CARD's raw card number fields are left out of this SDK, as they put the app in PCI DSS scope; only the card editions include them.
+`src/generated.js` (the sheet's fields, all of the sheet's text, the failure message map and the colours) and `test/field-cases.test.js` are generated from SYNQT's OpenAPI spec, as is `payment-method-rules.js` in `@synqt/core` (the rules each payment method's object must meet). The rest of the source is written by hand. In JavaScript a payment method is a plain object, so instead of typed models the generated rules hold, per method, the paths it takes and the paths it requires, and `validatePaymentMethod` checks objects against them. CARD's raw card number fields are left out of this SDK, as they put the app in PCI DSS scope; only the card editions include them.
 
 They are generated from SYNQT API 2.84 today, and the spec lives with the generator app. A new SYNQT API version replaces the generated files in one commit, and every SYNQT SDK moves to the same version together, so they all ask payers for the same things in the same words.
 
@@ -326,7 +365,7 @@ The Android README describes the South African mandatory fields, the "at least o
 
 ## Building
 
-The source is `src/synqt.js`. `npm install`, then `npm run build`, bundles it with esbuild into `dist/`: `synqt.js`, the minified `synqt.min.js` with its source map, and a copy of `fonts/`. `dist/` is not committed; `npm pack` and `npm publish` build it first.
+The source is `src/`, importing `@synqt/core`. `npm install`, then `npm run build`, bundles `src/index.js` and the core with esbuild into `dist/`: `synqt.js`, the minified `synqt.min.js` with its source map, and a copy of `fonts/`. `dist/` is not committed; `npm pack` and `npm publish` build it first.
 
 ## Tests
 
@@ -334,7 +373,7 @@ The source is `src/synqt.js`. `npm install`, then `npm run build`, bundles it wi
 
 ## Running the demo
 
-The demo app lives in the [synqt-examples](https://github.com/synqt-pay/synqt-examples) repo, under `javascript/`. It installs the published package by default; `npm run local` there uses this checkout instead, so clone that repo next to this one to try unpublished changes. Its README has the steps.
+The demo app lives in the [synqt-examples](https://github.com/synqt-pay/synqt-examples) repo, under `javascript/`. It installs the published `@synqt/ui` package by default; `npm run local` there uses the `javascript-core` and `javascript-ui` checkouts instead, so clone both repos next to the demos to try unpublished changes. Its README has the steps.
 
 ## Licence
 

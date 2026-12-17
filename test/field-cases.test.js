@@ -1,7 +1,8 @@
 // The same inputs, checked the same way, in every SYNQT SDK. Generated: add cases to the shared table, not here.
-const assert = require('node:assert/strict');
-const { test } = require('node:test');
-const { methodForms, problem } = require('../src/synqt.js').internals;
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { methodForms } from '../src/generated.js';
+import { problem } from '../src/internal.js';
 
 const cases = [
   ["CAPITEC_PAY", "said", "0000000000000", undefined],

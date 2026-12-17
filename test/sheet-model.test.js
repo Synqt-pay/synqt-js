@@ -1,8 +1,9 @@
-const assert = require('node:assert/strict');
-const { test } = require('node:test');
-const SDK = require('../src/synqt.js');
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
 
-const { methodForms, parseCreatePayin, parseErrors, SynqtAPIError, payinErrors, PaymentSheetModel, timeLeft } = { ...SDK, ...SDK.internals };
+import {methodForms} from '../src/generated.js';
+import {PaymentSheetModel, payinErrors, timeLeft} from '../src/internal.js';
+import {parseCreatePayin, parseErrors, SynqtAPIError} from '@synqt/core/internal';
 
 const all = { emailAddress: 'test@example.com', 'customerName.firstName': 'Jane', 'customerName.lastName': 'Doe' };
 const tick = () => new Promise((resolve) => setTimeout(resolve));

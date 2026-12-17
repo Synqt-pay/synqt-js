@@ -2,7 +2,7 @@
 
 ## Phosphor Icons
 
-The icon paths in `synqt.js` (`iconPaths`) are from Phosphor Icons (https://phosphoricons.com), package `@phosphor-icons/core` 2.1.1, Regular weight, the same paths as the Android SDK's vector drawables and the iOS SDK's Icons.swift.
+The icon paths in `src/look.js` (`iconPaths`) are from Phosphor Icons (https://phosphoricons.com), package `@phosphor-icons/core` 2.1.1, Regular weight, the same paths as the Android SDK's vector drawables and the iOS SDK's Icons.swift.
 
 ```
 MIT License
