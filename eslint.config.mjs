@@ -6,7 +6,7 @@ export default [
     js.configs.recommended,
     {
         files: ['**/*.js'],
-        languageOptions: {ecmaVersion: 2024, sourceType: 'script', globals: {...globals.browser}},
+        languageOptions: {ecmaVersion: 2024, sourceType: 'module', globals: {...globals.browser}},
         rules: {
             'no-var': 'error',
             'prefer-const': 'error',
@@ -14,8 +14,5 @@ export default [
             'no-unused-vars': ['error', {argsIgnorePattern: '^_', ignoreRestSiblings: true}],
         },
     },
-    // src/synqt.js exports to module.exports under Node for the tests, else sets a browser global.
-    {files: ['src/synqt.js'], languageOptions: {globals: {module: 'readonly'}}},
-    {files: ['scripts/**'], languageOptions: {sourceType: 'module', globals: {...globals.node}}},
-    {files: ['test/**'], languageOptions: {sourceType: 'commonjs', globals: {...globals.node}}},
+    {files: ['scripts/**', 'test/**'], languageOptions: {globals: {...globals.node}}},
 ];

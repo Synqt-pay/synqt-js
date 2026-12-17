@@ -1,10 +1,13 @@
-const assert = require('node:assert/strict');
-const { test } = require('node:test');
-const { readFileSync } = require('node:fs');
-const path = require('node:path');
-const SDK = require('../src/synqt.js');
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync, readdirSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {methodForms} from '../src/generated.js';
+import {buildPaymentMethod, defaultChoices, filledIn, hasText, problem, problems, providers, readyToPay, regex, shows, text} from '../src/internal.js';
+import {paymentMethodRules, parseOperators, validatePaymentMethod} from '@synqt/core/internal';
 
-const { buildPaymentMethod, defaultChoices, filledIn, problem, problems, providers, readyToPay, regex, shows, validatePaymentMethod, methodForms, paymentMethodRules, parseOperators, parsePaymentOptions, hasText, text } = { ...SDK, ...SDK.internals };
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const form = (code) => methodForms.find((methodForm) => methodForm.code === code);
 const field = (code, path) => form(code).fields.find((formField) => formField.path === path);
@@ -23,7 +26,7 @@ test('every string the forms and the sheet use has English text', () => {
     ...methodForm.fields.flatMap((formField) => [formField.label, formField.hint, formField.placeholder, formField.section, formField.invalid, ...(formField.options ?? []).map((option) => option.label)].filter(Boolean)),
   ]);
   // Keys passed to text('…') in the sources, so a typo shows up here rather than as a raw key in front of a payer.
-  const sdk = readFileSync(path.join(__dirname, '../src/synqt.js'), 'utf8');
+  const sdk = readdirSync(path.join(__dirname, '../src')).map((file) => readFileSync(path.join(__dirname, '../src', file), 'utf8')).join('\n');
   keys.push(...[...sdk.matchAll(/['"](synqt_[a-z0-9_]+)['"]/g)].map((match) => match[1]));
   assert.deepEqual(keys.filter((key) => !hasText(key)), []);
 });
@@ -178,12 +181,3 @@ test('operators carry their providers, listed once across banks', () => {
   assert.deepEqual(providers([{ externalProviders: [p1, p2] }, { externalProviders: [p2, p1] }]), [p1, p2]);
 });
 
-test('payment options carry operators and payer-facing names', () => {
-  const [fpx, other] = parsePaymentOptions({
-    data: [{ paymentMethodCode: 'FPX', paymentOperators: [{ code: 'MBB', name: 'Maybank' }] }, { paymentMethodCode: 'BRAND_NEW', segmentCode: 'S1' }],
-  });
-  assert.equal(fpx.name, 'FPX online banking');
-  assert.deepEqual(fpx.operators, [{ code: 'MBB', name: 'Maybank', externalProviders: [] }]);
-  assert.equal(other.name, undefined); // the sheet cannot show it, so it has no payer-facing name
-  assert.equal(other.segmentCode, 'S1');
-});

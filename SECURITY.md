@@ -8,7 +8,7 @@ Use GitHub's private vulnerability reporting: open the **Security** tab of this 
 
 Include as much of this as you can:
 
-- the version of `@synqt/js` and the browser you used
+- the version of `@synqt/core` or `@synqt/ui` and the browser or Node version you used
 - what the issue is and what an attacker could do with it
 - the steps to reproduce it, or a small proof of concept
 - any logs or screenshots, with tokens, keys and personal details removed
