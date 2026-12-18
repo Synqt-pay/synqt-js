@@ -1,7 +1,7 @@
 name: Tests
 
-# Runs on every branch push, so a new branch is tested straight away. Docs-only pushes are skipped. Public repo, so the
-# runner minutes are free; the timeout and the cancel-in-progress rule keep a stuck or superseded run short.
+# Runs on every branch push, so a new branch is tested straight away. Docs-only pushes are skipped. The steps live in
+# synqt-pay/synqt-workflows. Public repo, so the runner minutes are free.
 on:
   push:
     branches: ['**']
@@ -16,25 +16,8 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: javascript-ui
-      - uses: actions/checkout@v7
-        with:
-          repository: synqt-pay/synqt-js-core
-          path: javascript-core
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - name: Install
-        working-directory: javascript-ui
-        run: npm install --no-save ../javascript-core
-      - name: Test
-        working-directory: javascript-ui
-        run: npm test
-      - name: Lint
-        working-directory: javascript-ui
-        run: npm run lint
+    uses: synqt-pay/synqt-workflows/.github/workflows/javascript.yml@shared-workflows
+    with:
+      dir: javascript-ui
+      core-repo: synqt-pay/synqt-js-core
+      core-dir: javascript-core
