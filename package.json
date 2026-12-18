@@ -23,7 +23,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "pretest": "npm run build",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "lint": "eslint .",
     "prepack": "npm run build",
     "local": "npm install --no-save ../javascript-core",
