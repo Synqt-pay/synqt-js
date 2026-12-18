@@ -1,6 +1,6 @@
 {
   "name": "@synqt/ui",
-  "version": "0.1.0",
+  "version": "0.3.1",
   "description": "Synqt-branded payment sheet and Payment Web App for SYNQT payins in a web page. Requires @synqt/core, which it re-exports.",
   "license": "Apache-2.0",
   "type": "module",
@@ -30,7 +30,7 @@
     "release-zip": "npm run build && rm -f synqt-js-ui-$npm_package_version.zip && cd dist && zip -qrX ../synqt-js-ui-$npm_package_version.zip . && cd .. && zip -qX synqt-js-ui-$npm_package_version.zip LICENSE NOTICE THIRD_PARTY_NOTICES.md"
   },
   "dependencies": {
-    "@synqt/core": "^0.1.0"
+    "@synqt/core": "^0.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

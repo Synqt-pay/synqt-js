@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (Unreleased)
+## 0.3.1 (Unreleased)
 
 First release of the payment sheet as `@synqt/ui`. Before this, the web SDK was one package, `@synqt/js`. It is now split: `@synqt/core` holds the Synqt API client and `@synqt/ui` holds the payment sheet, the Payment Web App and their fonts and icons. `@synqt/ui` requires `@synqt/core` and re-exports its API, so `Synqt`, `Payin` and `Money` work from one script tag as before.
 
