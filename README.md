@@ -78,7 +78,7 @@ The package's `dist` folder holds `synqt.min.js`, its source map `synqt.min.js.m
 jsDelivr serves the npm package as it is, so the fonts load from the same folder as `synqt.min.js` with nothing to copy:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@synqt/ui@0.1.0/dist/synqt.min.js"
+<script src="https://cdn.jsdelivr.net/npm/@synqt/ui@0.3.1/dist/synqt.min.js"
         integrity="sha384-<hash>"
         crossorigin="anonymous"></script>
 ```
@@ -86,7 +86,7 @@ jsDelivr serves the npm package as it is, so the fonts load from the same folder
 Pin the exact version, never a range or `@latest`, and add Subresource Integrity so the browser refuses a file that has changed. To get the hash, either press the SRI button next to `dist/synqt.min.js` on the package's jsDelivr page and copy the `integrity` value, or compute it from the published file yourself:
 
 ```
-npm pack @synqt/ui@0.1.0
+npm pack @synqt/ui@0.3.1
 tar -xzf synqt-ui-0.1.0.tgz package/dist/synqt.min.js
 echo "sha384-$(openssl dgst -sha384 -binary package/dist/synqt.min.js | openssl base64 -A)"
 ```
